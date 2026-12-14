@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pfotencoach</title>
+<style>
+*{box-sizing:border-box}
+body{
+font-family:Arial,sans-serif;
+background:#f4f6f1;
+color:#24382e;
+margin:0;
+}
+header{
+background:#245c45;
+color:white;
+padding:28px 16px;
+text-align:center;
+}
+h1{margin:0;font-size:32px}
+main{max-width:600px;margin:auto;padding:16px}
+.card{
+background:white;
+padding:20px;
+margin-bottom:16px;
+border-radius:18px;
+box-shadow:0 3px 12px #0000000c;
+}
+button{
+background:#245c45;
+color:white;
+border:0;
+padding:14px;
+border-radius:10px;
+width:100%;
+font-size:16px;
+margin-top:10px;
+cursor:pointer;
+}
+input{
+width:100%;
+padding:12px;
+border:1px solid #ccc;
+border-radius:8px;
+font-size:16px;
+}
+progress{
+width:100%;
+height:20px;
+accent-color:#245c45;
+}
+small{color:#63776a}
+footer{text-align:center;padding:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>🐾 Pfotencoach</h1>
+<p>Dein persönlicher Hundetrainer</p>
+</header>
+<main>
+<section class="card">
+<h2 id="welcome">Willkommen!</h2>
+<p>Wie heißt dein Hund?</p>
+<input id="dog" placeholder="Name deines Hundes">
+<button onclick="saveDog()">Profil speichern</button>
+</section>
+<section class="card">
+<h2>📅 Dein heutiges Training</h2>
+<h3 id="exercise"></h3>
+<p id="description"></p>
+<small>Trainingsdauer: ca. 5 Minuten</small>
+<button id="done" onclick="complete()">Training abgeschlossen ✓</button>
+</section>
+<section class="card">
+<h2>📊 Dein Fortschritt</h2>
+<progress id="progress" max="4" value="0"></progress>
+<p id="score"></p>
+<button onclick="resetTraining()">Training neu starten</button>
+</section>
+<section class="card">
+<h2>🎓 Trainingsbibliothek</h2>
+<div id="library"></div>
+</section>
+<section class="card">
+<h2>⭐ Pfotencoach Premium</h2>
+<p>Individuelle Trainingspläne, weitere Übungen und besondere Herausforderungen.</p>
+<small>Demnächst verfügbar</small>
+</section>
+</main>
+<footer>🐾 Pfotencoach – Gemeinsam wachsen</footer>
+<script>
+const lessons=[
+["Sitz","Führe ein Leckerli langsam über die Nase deines Hundes nach oben. Sobald er sitzt, belohne ihn."],
+["Platz","Führe ein Leckerli aus dem Sitz langsam zum Boden. Belohne deinen Hund, sobald er sich hinlegt."],
+["Rückruf","Rufe deinen Hund in einer sicheren Umgebung freundlich zu dir. Belohne ihn großzügig, wenn er kommt."],
+["Leinenführigkeit","Belohne deinen Hund, wenn die Leine locker bleibt. Bleibe bei Zug ruhig stehen."]
+];
+let count=Number(localStorage.getItem("training")||0);
+count=Math.max(0,Math.min(4,count||0));
+function saveDog(){
+const name=document.getElementById("dog").value.trim();
+if(!name)return;
+localStorage.setItem("dog",name);
+showDog();
+}
+function showDog(){
+const name=localStorage.getItem("dog");
+if(name){
+document.getElementById("welcome").textContent="Hallo, "+name+"! 🐶";
+document.getElementById("dog").value=name;
+}
+}
+function update(){
+document.getElementById("progress").value=count;
+document.getElementById("score").textContent=count+" von 4 Übungen abgeschlossen";
+document.getElementById("exercise").textContent=count<4?lessons[count][0]:"Alles geschafft! 🎉";
+document.getElementById("description").textContent=count<4?lessons[count][1]:"Super gemacht! Gönne deinem Hund eine Pause.";
+document.getElementById("done").disabled=count>=4;
+}
+function complete(){
+if(count<4)count++;
+localStorage.setItem("training",count);
+update();
+}
+function resetTraining(){
+count=0;
+localStorage.setItem("training",count);
+update();
+}
+lessons.forEach(lesson=>{
+const details=document.createElement("details");
+const title=document.createElement("summary");
+title.textContent=lesson[0];
+const p=document.createElement("p");
+p.textContent=lesson[1];
+details.append(title,p);
+document.getElementById("library").append(details);
+});
+showDog();
+update();
+</script>
+</body>
+</html>
