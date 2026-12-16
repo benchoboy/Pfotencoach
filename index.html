@@ -1,1 +1,386 @@
 
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#245c45">
+<title>Pfotencoach 3.0</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f0;color:#24382e;font-family:Arial,sans-serif}
+header{background:linear-gradient(135deg,#163d2d,#34785a);color:white;padding:28px 16px;text-align:center}
+h1{margin:0;font-size:32px}
+h2{font-size:21px;margin-top:0}
+header p{opacity:.9}
+main{max-width:650px;margin:auto;padding:16px 16px 100px}
+.card{background:white;border-radius:20px;padding:20px;margin-bottom:16px;box-shadow:0 4px 16px #0000000c}
+button{background:#245c45;color:white;border:0;border-radius:12px;padding:14px;width:100%;font-size:16px;margin-top:10px;cursor:pointer}
+button.secondary{background:#e8f1e9;color:#245c45}
+input,textarea,select{width:100%;padding:12px;border:1px solid #ccd5ce;border-radius:10px;font-size:16px;margin:6px 0 12px;background:white}
+label{font-size:14px;font-weight:bold}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;box-shadow:0 -3px 20px #00000015;padding:6px 0 env(safe-area-inset-bottom)}
+nav button{background:white;color:#245c45;font-size:11px;margin:0;padding:10px 2px;border-radius:0}
+nav span{display:block;font-size:23px;margin-bottom:5px}
+.page{display:none}
+.active{display:block}
+progress{width:100%;height:18px;accent-color:#34785a}
+.big{font-size:36px;font-weight:bold;color:#245c45}
+.small{font-size:13px;color:#68776e}
+.tag{background:#e8f1e9;padding:6px 10px;border-radius:20px;font-size:12px;display:inline-block}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+.calendar div{padding:10px 0;border-radius:8px;font-size:13px}
+.today{background:#245c45;color:white;font-weight:bold}
+.done{background:#d1ead6;color:#245c45}
+.entry{border-bottom:1px solid #eee;padding:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.training{line-height:1.7}
+.version{font-size:12px;opacity:.7}
+</style>
+</head>
+<body>
+
+<header>
+<div style="font-size:42px">🐾</div>
+<h1>Pfotencoach</h1>
+<p>Gemeinsam wachsen. Gemeinsam lernen.</p>
+<div class="version">VERSION 3.0</div>
+</header>
+
+<main>
+
+<section id="home" class="page active">
+<div class="card">
+<h2 id="welcome">Willkommen!</h2>
+<p>Dein persönlicher Begleiter für ein harmonisches Leben mit deinem Hund.</p>
+<div class="tag" id="date"></div>
+</div>
+
+<div class="card">
+<h2>🎯 Dein Trainingsfortschritt</h2>
+<div class="big" id="percent">0 %</div>
+<progress id="progress" value="0" max="30"></progress>
+<p id="progressText">0 von 30 Einheiten abgeschlossen</p>
+<button onclick="show('training')">Training starten</button>
+</div>
+
+<div class="card">
+<h2>💡 Tipp des Tages</h2>
+<p id="tip"></p>
+</div>
+
+<div class="card">
+<h2>📅 Trainingskalender</h2>
+<h3 id="month"></h3>
+<div id="calendar" class="calendar"></div>
+</div>
+</section>
+
+<section id="profile" class="page">
+<div class="card">
+<h2>🐶 Mein Hundeprofil</h2>
+<label>Name</label>
+<input id="dogName" placeholder="Name deines Hundes">
+<label>Rasse</label>
+<input id="breed" placeholder="Hunderasse">
+<label>Geburtsdatum</label>
+<input id="birthday" type="date">
+<label>Gewicht in kg</label>
+<input id="weight" type="number" min="0" step="0.1">
+<label>Trainingsziel</label>
+<select id="goal">
+<option>Grundgehorsam</option>
+<option>Leinenführigkeit</option>
+<option>Rückruf</option>
+<option>Ruhetraining</option>
+<option>Bindung stärken</option>
+</select>
+<button onclick="saveProfile()">Profil speichern</button>
+<p id="saved"></p>
+</div>
+</section>
+
+<section id="training" class="page">
+<div class="card">
+<h2>🎓 30-Tage-Trainingsplan</h2>
+<label>Trainingstag auswählen</label>
+<select id="day" onchange="renderTraining()"></select>
+<div id="exercise" class="training"></div>
+<button id="completeButton" onclick="complete()">Training abgeschlossen ✓</button>
+<button class="secondary" onclick="nextDay()">Nächster Trainingstag</button>
+</div>
+<div class="card">
+<h2>Trainingsregeln</h2>
+<p>Trainiere täglich 5–10 Minuten. Belohne erwünschtes Verhalten und vermeide Druck oder Strafen. Passe die Schwierigkeit deinem Hund an.</p>
+</div>
+</section>
+
+<section id="diary" class="page">
+<div class="card">
+<h2>📖 Trainingstagebuch</h2>
+<label>Wie lief das Training?</label>
+<select id="mood">
+<option>😊 Sehr gut</option>
+<option>🙂 Gut</option>
+<option>😐 Durchwachsen</option>
+<option>😕 Schwierig</option>
+</select>
+<textarea id="note" rows="5" placeholder="Was hat heute gut funktioniert?"></textarea>
+<button onclick="saveNote()">Eintrag speichern</button>
+</div>
+<div class="card">
+<h2>Meine Einträge</h2>
+<div id="entries"></div>
+</div>
+</section>
+
+<section id="premium" class="page">
+<div class="card">
+<div style="font-size:40px">👑</div>
+<h2>Pfotencoach Premium</h2>
+<p class="tag">In Vorbereitung</p>
+<p>Geplante Premium-Funktionen:</p>
+<p>✓ Individuelle Trainingspläne</p>
+<p>✓ Erweiterte Trainingsprogramme</p>
+<p>✓ Detaillierte Fortschrittsanalysen</p>
+<p>✓ Beschäftigung und Nasenarbeit</p>
+<p>✓ Mehrere Hundeprofile</p>
+<p>✓ Persönliche Trainingsziele</p>
+<p class="small">Noch nicht buchbar. Die aktuelle Version ist kostenlos.</p>
+</div>
+</section>
+
+</main>
+
+<nav>
+<button onclick="show('home')"><span>🏠</span>Start</button>
+<button onclick="show('profile')"><span>🐶</span>Mein Hund</button>
+<button onclick="show('training')"><span>🎓</span>Training</button>
+<button onclick="show('diary')"><span>📖</span>Tagebuch</button>
+<button onclick="show('premium')"><span>👑</span>Premium</button>
+</nav>
+
+<script>
+const $=id=>document.getElementById(id);
+
+function load(key,fallback){
+try{
+return JSON.parse(localStorage.getItem(key))??fallback;
+}catch(e){return fallback;}
+}
+
+function store(key,value){
+try{
+localStorage.setItem(key,JSON.stringify(value));
+return true;
+}catch(e){
+alert("Speichern nicht möglich. Bitte Browser-Einstellungen prüfen.");
+return false;
+}
+}
+
+let profile=load("pc3profile",{});
+let completed=load("pc3completed",[]);
+let diary=load("pc3diary",[]);
+let trainingDates=load("pc3dates",[]);
+
+const lessons=[
+["Bindung aufbauen","Setze dich ruhig zu deinem Hund. Belohne freiwilligen Kontakt und Aufmerksamkeit."],
+["Namensreaktion","Sage den Namen einmal. Schaut dein Hund zu dir, belohne ihn sofort. Wiederhole fünfmal."],
+["Blickkontakt","Warte auf freiwilligen Blickkontakt. Markiere ihn mit einem Lobwort und belohne."],
+["Sitz","Führe ein Leckerli langsam über die Nase nach oben. Belohne das freiwillige Hinsetzen."],
+["Platz","Führe ein Leckerli langsam zum Boden. Belohne, sobald dein Hund sich hinlegt."],
+["Freigabesignal","Verwende ein Wort wie Okay, um eine Übung freundlich zu beenden."],
+["Wiederholung","Wiederhole Name, Sitz und Platz in kurzen Einheiten."],
+["Leinenführigkeit","Belohne deinen Hund, wenn er mit lockerer Leine neben dir geht."],
+["Richtungswechsel","Wechsle freundlich die Richtung und belohne deinen Hund, wenn er dir folgt."],
+["Rückruf beginnen","Rufe deinen Hund aus kurzer Entfernung. Belohne jedes freiwillige Kommen großzügig."],
+["Rückruf festigen","Übe in sicherer Umgebung mit wenig Ablenkung und hochwertiger Belohnung."],
+["Impulskontrolle","Halte ein Leckerli in geschlossener Hand. Belohne ruhiges Abwarten."],
+["Warten","Übe eine Sekunde ruhiges Warten und steigere die Dauer langsam."],
+["Ruhetag","Mache einen entspannten Schnüffelspaziergang ohne Leistungsdruck."],
+["Deckentraining","Belohne deinen Hund, wenn er freiwillig auf seine Decke geht."],
+["Entspannung","Belohne ruhiges Liegen auf der Decke. Steigere die Dauer vorsichtig."],
+["Alleinbleiben","Verlasse kurz den Raum und kehre zurück, bevor dein Hund Stress zeigt."],
+["Geräusche","Gewöhne deinen Hund an leise Alltagsgeräusche und verknüpfe sie positiv."],
+["Nasenarbeit","Verstecke Leckerli an leicht erreichbaren Stellen und lasse deinen Hund suchen."],
+["Suchspiel","Verteile einige Futterstücke in einem Handtuch und lasse deinen Hund schnüffeln."],
+["Wiederholung","Wiederhole die bisherigen Übungen in entspannter Atmosphäre."],
+["Aus","Tausche ein Spielzeug freiwillig gegen ein Leckerli. Gib das Spielzeug anschließend zurück."],
+["Lass es","Belohne deinen Hund, wenn er sich freiwillig von einem uninteressanten Gegenstand abwendet."],
+["Hundebegegnungen","Halte ausreichend Abstand zu anderen Hunden und belohne ruhige Aufmerksamkeit."],
+["Besuchstraining","Übe mit einer vertrauten Person ruhiges Verhalten bei Besuch."],
+["Alltagstraining","Übe bekannte Signale an einem neuen, ruhigen Ort."],
+["Rückruf draußen","Trainiere mit Schleppleine am Geschirr in sicherer Umgebung."],
+["Leinentraining vertiefen","Belohne lockere Leine auch bei leichter Ablenkung."],
+["Lieblingsübungen","Wiederhole drei Übungen, die deinem Hund besonders viel Freude machen."],
+["Abschlusstag","Wiederhole eure Fortschritte spielerisch und feiere gemeinsam euren Erfolg."]
+];
+
+const tips=[
+"Kurze Trainingseinheiten sind oft erfolgreicher als lange.",
+"Belohne erwünschtes Verhalten unmittelbar.",
+"Schnüffeln ist eine wertvolle Beschäftigung.",
+"Ausreichend Schlaf unterstützt den Lernerfolg.",
+"Beende das Training möglichst mit einem Erfolg.",
+"Steigere Ablenkungen langsam.",
+"Jeder Hund lernt in seinem eigenen Tempo."
+];
+
+function show(id){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+$(id).classList.add("active");
+window.scrollTo(0,0);
+refresh();
+}
+
+function saveProfile(){
+profile={
+name:$("dogName").value.trim(),
+breed:$("breed").value,
+birthday:$("birthday").value,
+weight:$("weight").value,
+goal:$("goal").value
+};
+if(store("pc3profile",profile)){
+$("saved").textContent="✓ Profil gespeichert!";
+}
+refresh();
+}
+
+function loadProfile(){
+$("dogName").value=profile.name||"";
+$("breed").value=profile.breed||"";
+$("birthday").value=profile.birthday||"";
+$("weight").value=profile.weight||"";
+$("goal").value=profile.goal||"Grundgehorsam";
+}
+
+lessons.forEach((lesson,i)=>{
+const option=document.createElement("option");
+option.value=i;
+option.textContent="Tag "+(i+1)+" – "+lesson[0];
+$("day").appendChild(option);
+});
+
+function renderTraining(){
+const i=Number($("day").value);
+$("exercise").innerHTML=
+"<h2>"+lessons[i][0]+"</h2>"+
+"<span class='tag'>5–10 Minuten</span>"+
+"<p>"+lessons[i][1]+"</p>"+
+"<p><strong>Ziel:</strong> Ruhiges und freiwilliges Mitmachen.</p>";
+$("completeButton").textContent=completed.includes(i)?
+"✓ Bereits abgeschlossen":"Training abgeschlossen ✓";
+$("completeButton").disabled=completed.includes(i);
+}
+
+function localDate(d=new Date()){
+return d.getFullYear()+"-"+
+String(d.getMonth()+1).padStart(2,"0")+"-"+
+String(d.getDate()).padStart(2,"0");
+}
+
+function complete(){
+const i=Number($("day").value);
+if(!completed.includes(i)){
+const updated=[...completed,i];
+if(store("pc3completed",updated)){
+completed=updated;
+const today=localDate();
+if(!trainingDates.includes(today)){
+trainingDates.push(today);
+store("pc3dates",trainingDates);
+}
+}
+}
+refresh();
+}
+
+function nextDay(){
+$("day").value=Math.min(Number($("day").value)+1,29);
+renderTraining();
+}
+
+function saveNote(){
+const note=$("note").value.trim();
+if(!note){
+alert("Bitte schreibe zuerst einen kurzen Eintrag.");
+return;
+}
+const updated=[{
+date:new Date().toLocaleDateString("de-AT"),
+mood:$("mood").value,
+note:note
+},...diary];
+if(store("pc3diary",updated)){
+diary=updated;
+$("note").value="";
+renderDiary();
+}
+}
+
+function renderDiary(){
+$("entries").replaceChildren();
+if(!diary.length){
+$("entries").textContent="Noch keine Einträge vorhanden.";
+return;
+}
+diary.forEach(item=>{
+const div=document.createElement("div");
+div.className="entry";
+div.textContent=item.date+" · "+item.mood+"\n"+item.note;
+$("entries").appendChild(div);
+});
+}
+
+function renderCalendar(){
+const now=new Date();
+const y=now.getFullYear();
+const m=now.getMonth();
+$("month").textContent=now.toLocaleDateString("de-AT",{
+month:"long",year:"numeric"
+});
+const cal=$("calendar");
+cal.replaceChildren();
+function cell(text,cls){
+const div=document.createElement("div");
+div.textContent=text;
+div.className=cls||"";
+cal.appendChild(div);
+}
+["Mo","Di","Mi","Do","Fr","Sa","So"].forEach(d=>cell(d));
+const offset=(new Date(y,m,1).getDay()+6)%7;
+for(let i=0;i<offset;i++)cell("");
+const days=new Date(y,m+1,0).getDate();
+for(let d=1;d<=days;d++){
+const key=localDate(new Date(y,m,d));
+const cls=d===now.getDate()?"today":
+trainingDates.includes(key)?"done":"";
+cell(d+(trainingDates.includes(key)?" ✓":""),cls);
+}
+}
+
+function refresh(){
+$("welcome").textContent=profile.name?
+"Hallo "+profile.name+"! 🐾":"Willkommen! 🐾";
+$("date").textContent=new Date().toLocaleDateString("de-AT",{
+weekday:"long",day:"numeric",month:"long",year:"numeric"
+});
+$("percent").textContent=Math.round(completed.length/30*100)+" %";
+$("progress").value=completed.length;
+$("progressText").textContent=completed.length+
+" von 30 Einheiten abgeschlossen";
+$("tip").textContent=tips[new Date().getDate()%tips.length];
+renderCalendar();
+renderTraining();
+renderDiary();
+}
+
+loadProfile();
+const next=lessons.findIndex((_,i)=>!completed.includes(i));
+$("day").value=next===-1?29:next;
+refresh();
+</script>
+</body>
+</html>
