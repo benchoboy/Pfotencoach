@@ -110,7 +110,10 @@ progress{width:100%;height:18px;accent-color:#34785a}
 <label>Trainingstag auswählen</label>
 <select id="day" onchange="renderTraining()"></select>
 <div id="exercise" class="training"></div>
-<button id="completeButton" onclick="complete()">Training abgeschlossen ✓</button>
+<button id="completeButton" onclick="complete()">Training abgeschlossen ✓</button><button onclick="resetTraining()">
+  Training zurücksetzen
+</button>
+
 <button class="secondary" onclick="nextDay()">Nächster Trainingstag</button>
 </div>
 <div class="card">
@@ -304,6 +307,18 @@ refresh();
 function nextDay(){
 $("day").value=Math.min(Number($("day").value)+1,29);
 renderTraining();
+}
+function resetTraining(){
+  if(!confirm("Möchtest du das gesamte Training zurücksetzen?")) return;
+
+  completed = [];
+  trainingDates = [];
+
+  store("pc3completed", completed);
+  store("pc3dates", trainingDates);
+
+  $("day").value = 0;
+  refresh();
 }
 
 function saveNote(){
