@@ -1,0 +1,13 @@
+{
+  "id": "/Pfotencoach/",
+  "name": "Pfotencoach",
+  "short_name": "Pfotencoach",
+  "description": "Dein persönlicher Hundetrainer für jeden Tag.",
+  "lang": "de",
+  "start_url": "/Pfotencoach/",
+  "scope": "/Pfotencoach/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#2e7d32"
+}
